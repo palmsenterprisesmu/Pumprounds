@@ -1,0 +1,580 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f3d3e">
+<meta name="color-scheme" content="light">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Raw House Pump Rounds</title>
+<style>
+:root{
+  --bg:#eef2f2; --card:#fff; --ink:#142022; --mute:#5a6b6d; --line:#d3dcdc; --brand:#0f3d3e; --brand2:#17696b;
+  --opok:#1b7f4b; --opleak:#c62828; --sbok:#1565c0; --sbleak:#d9570b; --oos:#6a1b9a; --ms:#546e7a;
+  --r:12px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.35 Roboto,system-ui,-apple-system,"Segoe UI",sans-serif;padding-bottom:40px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+h1,h2,h3,p{margin:0}
+
+/* top bar */
+.top{background:var(--brand);color:#fff;padding:10px 16px;display:flex;gap:16px;align-items:center;flex-wrap:wrap;position:sticky;top:0;z-index:20}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto}
+.brand b{font-size:19px;letter-spacing:.2px}
+.brand small{opacity:.65}
+.when{display:flex;align-items:center;gap:8px}
+.nav{width:48px;height:48px;border-radius:10px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);color:#fff;font-size:26px;line-height:1}
+.datebtn{position:relative;min-width:150px;height:48px;border-radius:10px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;overflow:hidden}
+.datebtn input{position:absolute;inset:0;opacity:0;width:100%;height:100%}
+.seg{display:flex;border:1px solid rgba(255,255,255,.35);border-radius:10px;overflow:hidden}
+.seg button{height:48px;padding:0 18px;border:0;background:transparent;color:#fff;font-weight:700}
+.seg button.on{background:#fff;color:var(--brand)}
+.by{display:flex;align-items:center;gap:8px;font-size:14px;opacity:.95}
+.by input{height:48px;width:160px;border-radius:10px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.14);color:#fff;padding:0 12px}
+.by input::placeholder{color:rgba(255,255,255,.6)}
+.tabs{background:#fff;border-bottom:1px solid var(--line);display:flex;gap:4px;padding:0 12px;position:sticky;top:var(--toph,74px);z-index:19;overflow-x:auto}
+.tabs button{border:0;background:none;height:52px;padding:0 18px;font-weight:600;color:var(--mute);border-bottom:4px solid transparent;white-space:nowrap}
+.tabs button.on{color:var(--brand);border-bottom-color:var(--brand2)}
+main{padding:14px 16px;max-width:1500px;margin:0 auto}
+
+/* summary strip */
+.strip{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:12px}
+.tile{background:var(--card);border-radius:var(--r);padding:10px 14px;border-left:6px solid var(--line)}
+.tile b{display:block;font-size:30px;line-height:1.05}
+.tile span{color:var(--mute);font-size:13px}
+.tile.op{border-color:var(--opok)}.tile.lk{border-color:var(--opleak)}.tile.sb{border-color:var(--sbok)}.tile.os{border-color:var(--oos)}.tile.dn{border-color:var(--brand2)}
+.bar{height:6px;border-radius:3px;background:#dfe7e7;margin-top:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--brand2)}
+
+.chips{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;align-items:center}
+.chip{height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:#fff;font-weight:600}
+.chip.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+.sp{flex:1}
+.ghost{height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:#fff;font-weight:600}
+.primary{height:48px;padding:0 20px;border-radius:10px;border:0;background:var(--brand2);color:#fff;font-weight:700}
+.danger{color:var(--opleak)}
+
+/* pump cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(520px,1fr));gap:12px}
+.card{background:var(--card);border-radius:var(--r);padding:12px 14px;border-left:8px solid #c4cfcf;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.card.opok{border-color:var(--opok)}.card.opleak{border-color:var(--opleak)}.card.sbok{border-color:var(--sbok)}.card.sbleak{border-color:var(--sbleak)}.card.oos{border-color:var(--oos)}.card.ms{border-color:var(--ms)}
+.card header{display:flex;justify-content:space-between;gap:10px;margin-bottom:10px}
+.card h3{font-size:18px}
+.card .sub{color:var(--mute);font-size:13.5px;margin-top:2px}
+.card .meta{text-align:right;font-size:12.5px;color:var(--mute);white-space:nowrap}
+.card .det{margin-top:4px;border:0;background:none;color:var(--brand2);font-weight:700;padding:8px 0 4px 10px;min-height:36px}
+.btns{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.btns button{min-height:58px;border-radius:10px;border:2px solid;background:#fff;font-weight:800;font-size:13.5px;line-height:1.15;padding:4px 2px}
+.btns button small{display:block;font-weight:700;font-size:12px;opacity:.95}
+.s-opok{color:var(--opok);border-color:var(--opok)}.s-opleak{color:var(--opleak);border-color:var(--opleak)}
+.s-sbok{color:var(--sbok);border-color:var(--sbok)}.s-sbleak{color:var(--sbleak);border-color:var(--sbleak)}
+.s-oos{color:var(--oos);border-color:var(--oos)}.s-ms{color:var(--ms);border-color:var(--ms)}
+.btns button.on{color:#fff}
+.btns .s-opok.on{background:var(--opok)}.btns .s-opleak.on{background:var(--opleak)}.btns .s-sbok.on{background:var(--sbok)}
+.btns .s-sbleak.on{background:var(--sbleak)}.btns .s-oos.on{background:var(--oos)}.btns .s-ms.on{background:var(--ms)}
+.foot{margin-top:8px;display:flex;gap:10px;align-items:center}
+.last{font-size:12.5px;color:var(--mute);white-space:nowrap}
+.note{flex:1;height:44px;border:1px solid var(--line);border-radius:8px;padding:0 10px;min-width:0;background:#fbfdfd}
+.empty{padding:40px;text-align:center;color:var(--mute);background:#fff;border-radius:var(--r)}
+
+/* tables */
+.panel{background:#fff;border-radius:var(--r);padding:14px;margin-bottom:14px;overflow-x:auto}
+.panel h2{font-size:18px;margin-bottom:8px;display:flex;align-items:center;gap:10px}
+.badge{display:inline-block;padding:2px 9px;border-radius:12px;font-size:12px;font-weight:800;color:#fff;background:var(--mute)}
+.badge.new{background:var(--opleak)}.badge.ok{background:var(--opok)}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid #e5ecec;vertical-align:top;font-size:15px}
+th{font-size:12.5px;text-transform:uppercase;letter-spacing:.4px;color:var(--mute);white-space:nowrap}
+.pill{display:inline-block;padding:3px 10px;border-radius:14px;color:#fff;font-weight:700;font-size:13px;white-space:nowrap}
+.pill.opok{background:var(--opok)}.pill.opleak{background:var(--opleak)}.pill.sbok{background:var(--sbok)}.pill.sbleak{background:var(--sbleak)}.pill.oos{background:var(--oos)}.pill.ms{background:var(--ms)}
+.big{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+.big .tile b{font-size:46px}
+.muted{color:var(--mute)}
+
+/* trend */
+.trend{border-collapse:separate;border-spacing:0;font-size:12px}
+.trend th,.trend td{padding:0;border:0;text-align:center}
+.trend thead th{position:sticky;top:0;background:#fff;font-size:11px;padding:4px 0;text-transform:none;letter-spacing:0;z-index:2}
+.trend .nm{vertical-align:middle;position:sticky;left:0;background:#fff;text-align:left;padding:0 10px;min-width:210px;max-width:210px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:1;font-size:13px;font-weight:600;border-bottom:1px solid #eef2f2}
+.trend thead .nm{z-index:3}
+.trend td.c{width:36px;min-width:36px;height:34px;padding:2px}
+.trend td.c button{width:100%;height:100%;min-height:30px;border:0;border-radius:6px;color:#fff;font-weight:800;font-size:11px}
+.trend td.c.none button{background:#eef2f2;color:#a3b1b1}
+.trend td.dsep,.trend th.dsep{border-left:2px solid #cfd9d9}
+.trend td.sum{padding:0 10px;font-weight:700;min-width:64px}
+.legend{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 10px;font-size:13px;align-items:center}
+.legend span{display:inline-flex;gap:6px;align-items:center}
+.legend i{display:inline-block;min-width:28px;text-align:center;border-radius:5px;color:#fff;font-style:normal;font-weight:800;font-size:11px;padding:3px 0}
+
+/* sheet / modal */
+.scrim{position:fixed;inset:0;background:rgba(10,25,26,.5);z-index:50;display:flex;justify-content:flex-end}
+.scrim.center{justify-content:center;align-items:center}
+.sheet{background:#fff;width:min(640px,100%);height:100%;overflow:auto;padding:18px 20px 40px}
+.center .sheet{height:auto;max-height:94vh;border-radius:16px;width:min(620px,96%)}
+.sheet h2{font-size:21px}
+.sheet .x{float:right;width:48px;height:48px;border-radius:10px;border:1px solid var(--line);background:#fff;font-size:22px}
+.f{display:block;margin:12px 0 0}
+.f>span{display:block;font-size:13px;font-weight:700;color:var(--mute);margin-bottom:4px}
+.f input,.f select,.f textarea{width:100%;min-height:48px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#fbfdfd}
+.f textarea{min-height:76px;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hr{height:1px;background:var(--line);margin:18px 0}
+.mini{display:flex;flex-wrap:wrap;gap:3px;margin-top:6px}
+.mini i{width:18px;height:18px;border-radius:4px;background:#e3eaea;display:inline-block}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.data-btns{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.data-btns button{min-height:64px;text-align:left;padding:10px 16px;border-radius:12px;border:1px solid var(--line);background:#fff;font-weight:700}
+.data-btns small{display:block;font-weight:400;color:var(--mute)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#142022;color:#fff;padding:12px 20px;border-radius:24px;z-index:80;font-weight:600}
+.warn{background:#fff3cd;border:1px solid #f0d98a;padding:10px 14px;border-radius:10px;margin-bottom:12px}
+
+@media (max-width:900px){
+  .strip{grid-template-columns:repeat(3,1fr)}
+  .grid{grid-template-columns:1fr}
+  .big{grid-template-columns:repeat(2,1fr)}
+  .brand small{display:none}
+}
+@media (max-width:560px){.btns button{font-size:12px}.by input{width:120px}}
+@media print{.top,.tabs,.chips,.nav{display:none}}
+</style>
+</head>
+<body>
+<header class="top" id="top"></header>
+<nav class="tabs" id="tabs"></nav>
+<main id="app"></main>
+<div id="modal"></div>
+<div id="toast"></div>
+
+<script>
+/* ===== Seed (from Raw House Pump Rounds spreadsheet, crop 2026) ===== */
+const SEED = {"pumps": [{"id": "p1", "name": "MASSECUITE A PUMP 1", "tank": "MCTE A RECEIVER TANK", "product": "MASSECUITE", "section": "Crystallisation", "owner": "Shivam"}, {"id": "p2", "name": "MASSECUITE A PUMP 2", "tank": "MCTE A RECEIVER TANK", "product": "MASSECUITE", "section": "Crystallisation", "owner": "Shivam"}, {"id": "p3", "name": "A SEED PUMP 1", "tank": "A SEED RECEIVER TANK", "product": "MASSECUITE", "section": "Crystallisation", "owner": "Shivam"}, {"id": "p4", "name": "A SEED PUMP 2", "tank": "A SEED RECEIVER TANK", "product": "MASSECUITE", "section": "Crystallisation", "owner": "Shivam"}, {"id": "p5", "name": "REMELTER PUMP 1", "tank": "REMELTER MAGMA TANK", "product": "MAGMA", "section": "Crystallisation", "owner": "Shivam"}, {"id": "p6", "name": "REMELTER PUMP 2", "tank": "REMELTER MAGMA TANK", "product": "MAGMA", "section": "Crystallisation", "owner": "Shivam"}, {"id": "p7", "name": "MASSECUITE B PUMP 1", "tank": "MCTE B RECEIVER TANK", "product": "MASSECUITE", "section": "Crystallisation", "owner": "Shivam"}, {"id": "p8", "name": "MASSECUITE B PUMP 2", "tank": "MCTE B RECEIVER TANK", "product": "MASSECUITE", "section": "Crystallisation", "owner": "Shivam"}, {"id": "p9", "name": "B SEED PUMP 1", "tank": "B SEED RECEIVER TANK", "product": "MASSECUITE", "section": "Crystallisation", "owner": "Shivam"}, {"id": "p10", "name": "B SEED PUMP 2", "tank": "B SEED RECEIVER TANK", "product": "MASSECUITE", "section": "Crystallisation", "owner": "Shivam"}, {"id": "p11", "name": "B MAGMA PUMP 1", "tank": "B MAGMA MIXER", "product": "MAGMA", "section": "Centrifugaling", "owner": "Shivam"}, {"id": "p12", "name": "B MAGMA PUMP 2", "tank": "B MAGMA MIXER", "product": "MAGMA", "section": "Centrifugaling", "owner": "Shivam"}, {"id": "p13", "name": "SUGAR MELTER PUMP", "tank": "SUGAR MELT TANK", "product": "SYRUP", "section": "Centrifugaling", "owner": "Shivam"}, {"id": "p14", "name": "C MAGMA PUMP 1", "tank": "C MAGMA MIXER", "product": "MAGMA", "section": "Centrifugaling", "owner": "Shivam"}, {"id": "p15", "name": "C MAGMA PUMP 2", "tank": "C MAGMA MIXER", "product": "MAGMA", "section": "Centrifugaling", "owner": "Shivam"}, {"id": "p16", "name": "SYRUP EXTRACTION PUMP 1", "tank": "SYRUP EXTRACTION TANK", "product": "SYRUP", "section": "Evaporation", "owner": "Oudesh"}, {"id": "p17", "name": "SYRUP EXTRACTION PUMP 2", "tank": "SYRUP EXTRACTION TANK", "product": "SYRUP", "section": "Evaporation", "owner": "Oudesh"}, {"id": "p18", "name": "SYRUP EXTRACTION PUMP 3", "tank": "SYRUP EXTRACTION TANK", "product": "SYRUP", "section": "Evaporation", "owner": "Oudesh"}, {"id": "p19", "name": "SOUS MARIN SYRUP PUMP", "tank": "SOUS MARIN SYRUP TANK", "product": "SYRUP", "section": "Crystallisation", "owner": "Shivam"}, {"id": "p20", "name": "SYRUP FEED PUMP 2", "tank": "SYRUP STORAGE TANK", "product": "SYRUP", "section": "Crystallisation", "owner": "Shivam"}, {"id": "p21", "name": "SYRUP JOCKEY FEED PUMP 1", "tank": "SYRUP STORAGE TANK", "product": "SYRUP", "section": "Crystallisation", "owner": "Shivam"}, {"id": "p22", "name": "A MOLASSES PUMP 1", "tank": "A MOLASSES TANK", "product": "MOLASSES", "section": "Crystallisation", "owner": "Shivam"}, {"id": "p23", "name": "A MOLASSES PUMP 2", "tank": "A MOLASSES TANK", "product": "MOLASSES", "section": "Crystallisation", "owner": "Shivam"}, {"id": "p24", "name": "MASSECUITE C PUMP 1", "tank": "MCTE C RECEIVER TANK", "product": "MASSECUITE", "section": "Crystallisation", "owner": "Shivam"}, {"id": "p25", "name": "MASSECUITE C PUMP 2", "tank": "MCTE C RECEIVER TANK", "product": "MASSECUITE", "section": "Crystallisation", "owner": "Shivam"}, {"id": "p26", "name": "B MOLASSES PUMP 1", "tank": "B MOLASSES TANK", "product": "MOLASSES", "section": "Crystallisation", "owner": "Shivam"}, {"id": "p27", "name": "B MOLASSES PUMP 2", "tank": "B MOLASSES TANK", "product": "MOLASSES", "section": "Crystallisation", "owner": "Shivam"}], "checks": {"2026-10-22|D": {"p1": "OP | LEAK", "p2": "OP | OK", "p3": "OP | OK", "p4": "STBY | OK", "p5": "OP | LEAK", "p6": "OP | OK", "p7": "OP | OK", "p8": "OP | LEAK", "p9": "STBY | OK", "p10": "OP | OK", "p11": "OP | LEAK", "p12": "OP | LEAK", "p13": "OP | LEAK", "p14": "OP | LEAK", "p15": "STBY | OK", "p16": "STBY | OK", "p17": "OP | LEAK", "p18": "STBY | LEAK", "p19": "STBY | OK", "p20": "OP | LEAK", "p21": "STBY | OK", "p22": "STBY | LEAK", "p23": "OP | LEAK", "p24": "STBY | OK", "p25": "OP | OK", "p26": "OP | LEAK", "p27": "OP | LEAK"}, "2026-10-23|D": {"p1": "OP | LEAK", "p2": "OP | OK", "p3": "OP | OK", "p4": "STBY | OK", "p5": "OP | LEAK", "p6": "OP | OK", "p7": "OP | OK", "p8": "OP | LEAK", "p9": "STBY | OK", "p10": "OP | OK", "p11": "OP | LEAK", "p12": "OP | LEAK", "p13": "OP | LEAK", "p14": "OP | LEAK", "p15": "STBY | OK", "p16": "STBY | OK", "p17": "OP | LEAK", "p18": "STBY | OK", "p19": "STBY | OK", "p20": "OP | LEAK", "p21": "STBY | OK", "p22": "STBY | LEAK", "p23": "OP | LEAK", "p24": "STBY | OK", "p25": "OP | OK", "p26": "OP | LEAK", "p27": "OP | LEAK"}, "2026-10-27|D": {"p1": "STBY | OK", "p2": "OP | LEAK", "p3": "OP | OK", "p4": "STBY | OK", "p5": "OP | OK", "p6": "OP | OK", "p7": "STBY | OK", "p8": "OP | OK", "p9": "STBY | OK", "p10": "OP | OK", "p11": "STBY | LEAK", "p12": "OP | OK", "p13": "OP | LEAK", "p14": "OP | LEAK", "p15": "STBY | OK", "p16": "STBY | OK", "p17": "STBY | LEAK", "p18": "STBY | OK", "p19": "STBY | OK", "p20": "OP | LEAK", "p21": "STBY | OK", "p22": "STBY | OK", "p23": "OP | OK", "p24": "OP | LEAK", "p25": "STBY | OK", "p26": "OP | OK", "p27": "OP | LEAK"}, "2026-10-29|D": {"p1": "OP | OK", "p2": "OP | OK", "p3": "OP | OK", "p4": "OP | OK", "p5": "OP | OK", "p6": "OP | OK", "p7": "OP | OK", "p8": "STBY | OK", "p9": "STBY | OK", "p10": "OP | OK", "p11": "OP | LEAK", "p12": "OP | LEAK", "p13": "OP | LEAK", "p14": "OP | LEAK", "p15": "STBY | OK", "p16": "STBY | OK", "p17": "OP | LEAK", "p18": "STBY | LEAK", "p19": "STBY | OK", "p20": "OP | LEAK", "p21": "OP | OK", "p22": "OP | OK", "p23": "OP | LEAK", "p24": "OP | OK", "p25": "STBY | OK", "p26": "OP | LEAK", "p27": "OP | LEAK"}, "2026-10-30|D": {"p1": "OP | OK", "p2": "OP | OK", "p3": "OP | OK", "p4": "STBY | OK", "p5": "OP | OK", "p6": "OP | OK", "p7": "OP | OK", "p8": "STBY | OK", "p9": "STBY | OK", "p10": "OP | OK", "p11": "OP | LEAK", "p12": "OP | LEAK", "p13": "OP | LEAK", "p14": "OP | LEAK", "p15": "STBY | OK", "p16": "STBY | OK", "p17": "OP | OK", "p18": "STBY | OK", "p19": "STBY | OK", "p20": "OP | LEAK", "p21": "OP | LEAK", "p22": "STBY | OK", "p23": "OP | LEAK", "p24": "OP | LEAK", "p25": "STBY | OK", "p26": "OP | LEAK", "p27": "OP | LEAK"}, "2026-10-30|N": {"p1": "OP | OK", "p2": "OP | OK", "p3": "OP | OK", "p4": "STBY | OK", "p5": "OP | OK", "p6": "OP | OK", "p7": "OP | OK", "p8": "STBY | OK", "p9": "STBY | OK", "p10": "OP | OK", "p11": "OP | LEAK", "p12": "OP | LEAK", "p13": "OP | LEAK", "p14": "OP | LEAK", "p15": "STBY | OK", "p16": "STBY | OK", "p17": "OP | OK", "p18": "STBY | OK", "p19": "STBY | OK", "p20": "OP | LEAK", "p21": "OP | LEAK", "p22": "STBY | OK", "p23": "OP | LEAK", "p24": "OP | LEAK", "p25": "STBY | OK", "p26": "OP | LEAK", "p27": "OP | LEAK"}, "2026-10-31|D": {"p1": "OP | OK", "p2": "OP | OK", "p3": "OP | OK", "p4": "STBY | OK", "p5": "OP | OK", "p6": "OP | OK", "p7": "OP | OK", "p8": "STBY | OK", "p9": "STBY | OK", "p10": "OP | OK", "p11": "OP | LEAK", "p12": "OP | OK", "p13": "OP | LEAK", "p14": "OP | LEAK", "p15": "STBY | OK", "p16": "STBY | OK", "p17": "OP | LEAK", "p18": "STBY | OK", "p19": "STBY | OK", "p20": "OP | LEAK", "p21": "OP | LEAK", "p22": "OP | OK", "p23": "OP | OK", "p24": "OP | LEAK", "p25": "STBY | OK", "p26": "OP | LEAK", "p27": "OP | LEAK"}, "2026-11-03|D": {"p1": "OP | OK", "p2": "OP | OK", "p3": "OP | OK", "p4": "STBY | OK", "p5": "OP | OK", "p6": "OP | OK", "p7": "OP | OK", "p8": "STBY | OK", "p9": "STBY | OK", "p10": "OP | LEAK", "p11": "OP | LEAK", "p12": "OP | LEAK", "p13": "OP | LEAK", "p14": "OP | LEAK", "p15": "STBY | OK", "p16": "STBY | OK", "p17": "OP | LEAK", "p18": "STBY | LEAK", "p19": "STBY | OK", "p20": "OP | LEAK", "p21": "STBY | OK", "p22": "STBY | OK", "p23": "OP | LEAK", "p24": "OP | OK", "p25": "STBY | OK", "p26": "STBY | OK", "p27": "OP | LEAK"}, "2026-11-05|N": {"p1": "OP | OK", "p2": "OP | OK", "p3": "OP | OK", "p4": "STBY | OK", "p5": "OP | OK", "p6": "OP | OK", "p7": "STBY | OK", "p8": "OP | LEAK", "p9": "STBY | OK", "p10": "OP | OK", "p11": "OP | LEAK", "p12": "OP | LEAK", "p13": "OP | LEAK", "p14": "OP | LEAK", "p15": "STBY | OK", "p16": "STBY | OK", "p17": "OP | LEAK", "p18": "STBY | LEAK", "p19": "STBY | OK", "p20": "OP | LEAK", "p21": "OP | LEAK", "p22": "OP | LEAK", "p23": "OP | OK", "p24": "OP | OK", "p25": "STBY | OK", "p26": "OP | LEAK", "p27": "OP | OK"}, "2026-11-09|D": {"p1": "MILL STOP"}, "2026-11-09|N": {"p1": "MILL STOP"}, "2026-11-10|D": {"p1": "MILL STOP"}, "2026-11-10|N": {"p1": "MILL STOP"}, "2026-11-11|D": {"p1": "OP | LEAK", "p2": "OP | LEAK", "p3": "OP | OK", "p4": "STBY | OK", "p5": "OP | OK", "p6": "OP | OK", "p7": "STBY | OK", "p8": "OP | LEAK", "p9": "STBY | OK", "p10": "OP | LEAK", "p11": "STBY | OK", "p12": "OP | OK", "p13": "OP | LEAK", "p14": "OP | OK", "p15": "STBY | OK", "p16": "STBY | OK", "p17": "OP | OK", "p18": "STBY | LEAK", "p19": "STBY | OK", "p20": "OP | LEAK", "p21": "OP | LEAK", "p22": "OP | LEAK", "p23": "OP | LEAK", "p24": "OP | OK", "p25": "STBY | OK", "p26": "OP | LEAK", "p27": "OP | LEAK"}, "2026-11-11|N": {"p1": "OP | OK", "p2": "OP | OK", "p3": "OP | OK", "p4": "STBY | OK", "p5": "OP | OK", "p6": "OP | OK", "p7": "STBY | OK", "p8": "OP | OK", "p9": "STBY | OK", "p10": "OP | LEAK", "p11": "OP | OK", "p12": "OP | LEAK", "p13": "OP | OK", "p14": "OP | LEAK", "p15": "STBY | OK", "p16": "STBY | OK", "p17": "OP | OK", "p18": "STBY | OK", "p19": "STBY | OK", "p20": "OP | OK", "p21": "STBY | OK", "p22": "OP | LEAK", "p23": "OP | LEAK", "p24": "OP | LEAK", "p25": "STBY | OK", "p26": "OP | LEAK", "p27": "OP | LEAK"}, "2026-11-12|D": {"p1": "STBY | OK", "p2": "OP | OK", "p3": "STBY | OK", "p4": "OP | OK", "p5": "OP | OK", "p6": "OP | OK", "p7": "STBY | OK", "p8": "OP | OK", "p9": "STBY | OK", "p10": "OP | LEAK", "p11": "OP | LEAK", "p12": "OP | OK", "p13": "OP | LEAK", "p14": "OP | OK", "p15": "STBY | OK", "p16": "STBY | OK", "p17": "OP | LEAK", "p18": "STBY | OK", "p19": "STBY | OK", "p20": "OP | LEAK", "p21": "OP | LEAK", "p22": "OP | LEAK", "p23": "OP | LEAK", "p24": "OP | LEAK", "p25": "STBY | OK", "p26": "OP | LEAK", "p27": "STBY | OK"}, "2026-11-15|N": {"p1": "STBY | OK", "p2": "OP | OK", "p3": "OP | OK", "p4": "STBY | OK", "p5": "OP | OK", "p6": "OP | OK", "p7": "STBY | OK", "p8": "OP | LEAK", "p9": "STBY | OK", "p10": "OP | OK", "p11": "STBY | OK", "p12": "OP | LEAK", "p13": "OP | LEAK", "p14": "OP | LEAK", "p15": "STBY | OK", "p16": "STBY | OK", "p17": "OP | LEAK", "p18": "STBY | OK", "p19": "STBY | OK", "p20": "OP | LEAK", "p21": "STBY | LEAK", "p22": "OP | LEAK", "p23": "OP | LEAK", "p24": "OP | LEAK", "p25": "STBY | OK", "p26": "OP | LEAK", "p27": "OP | LEAK"}, "2026-11-16|D": {"p1": "STBY | OK", "p2": "OP | OK", "p3": "OP | OK", "p4": "STBY | OK", "p5": "OP | OK", "p6": "OP | OK", "p7": "STBY | OK", "p8": "OP | OK", "p9": "STBY | OK", "p10": "OP | LEAK", "p11": "STBY | OK", "p12": "OP | LEAK", "p13": "OP | LEAK", "p14": "OP | LEAK", "p15": "STBY | OK", "p16": "STBY | OK", "p17": "OP | OK", "p18": "STBY | OK", "p19": "STBY | OK", "p20": "STBY | OK", "p21": "OP | OK", "p22": "STBY | OK", "p23": "OP | OK", "p24": "OP | LEAK", "p25": "STBY | OK", "p26": "OP | LEAK", "p27": "OP | OK"}, "2026-11-16|N": {"p1": "STBY | OK", "p2": "OP | OK", "p3": "OP | OK", "p4": "STBY | OK", "p5": "OP | OK", "p6": "OP | OK", "p7": "OP | OK", "p8": "OP | OK", "p9": "STBY | OK", "p10": "OP | LEAK", "p11": "OP | LEAK", "p12": "OP | LEAK", "p13": "OP | LEAK", "p14": "OP | LEAK", "p15": "STBY | OK", "p16": "STBY | OK", "p17": "OP | LEAK", "p18": "STBY | LEAK", "p19": "STBY | OK", "p20": "OP | LEAK", "p21": "STBY | LEAK", "p22": "OP | LEAK", "p23": "OP | LEAK", "p24": "OP | LEAK", "p25": "STBY | OK", "p26": "OP | LEAK", "p27": "OP | LEAK"}, "2026-11-17|D": {"p1": "STBY | OK", "p2": "OP | OK", "p3": "OP | OK", "p4": "STBY | OK", "p5": "OP | OK", "p6": "OP | OK", "p7": "OP | OK", "p8": "OP | OK", "p9": "STBY | OK", "p10": "OP | OK", "p11": "OP | LEAK", "p12": "OP | LEAK", "p13": "OP | OK", "p14": "OP | LEAK", "p15": "STBY | OK", "p16": "STBY | OK", "p17": "OP | OK", "p18": "STBY | OK", "p19": "STBY | OK", "p20": "OP | LEAK", "p21": "OP | LEAK", "p22": "OP | LEAK", "p23": "OP | OK", "p24": "OP | OK", "p25": "STBY | OK", "p26": "OP | LEAK", "p27": "OP | OK"}, "2026-11-19|D": {"p1": "STBY | OK", "p2": "OP | OK", "p3": "OP | LEAK", "p4": "STBY | OK", "p5": "OP | OK", "p6": "OP | OK", "p7": "STBY | OK", "p8": "OP | LEAK", "p9": "STBY | LEAK", "p10": "OP | LEAK", "p11": "OP | OK", "p12": "OP | OK", "p13": "OP | LEAK", "p14": "OP | OK", "p15": "OP | LEAK", "p16": "STBY | LEAK", "p17": "OP | OK", "p18": "STBY | OK", "p19": "STBY | LEAK", "p20": "OP | LEAK", "p21": "OP | LEAK", "p22": "OP | LEAK", "p23": "STBY | OK", "p24": "OP | OK", "p25": "STBY | OK", "p26": "OP | LEAK", "p27": "OP | LEAK"}, "2026-11-19|N": {"p1": "STBY | OK", "p2": "OP | OK", "p3": "OP | OK", "p4": "STBY | OK", "p5": "OP | OK", "p6": "OP | OK", "p7": "STBY | OK", "p8": "OP | OK", "p9": "OP | OK", "p10": "STBY | OK", "p11": "OP | LEAK", "p12": "OP | LEAK", "p13": "OP | LEAK", "p14": "OP | LEAK", "p15": "STBY | OK", "p16": "STBY | OK", "p17": "OP | OK", "p18": "STBY | OK", "p19": "STBY | LEAK", "p20": "OP | LEAK", "p21": "STBY | OK", "p22": "OP | LEAK", "p23": "OP | LEAK", "p24": "OP | OK", "p25": "STBY | OK", "p26": "OP | LEAK", "p27": "OP | LEAK"}, "2026-11-23|D": {"p1": "STBY | OK", "p2": "OP | OK", "p3": "OP | OK", "p4": "STBY | OK", "p5": "OP | OK", "p6": "STBY | OK", "p7": "OP | LEAK", "p8": "STBY | OK", "p9": "STBY | OK", "p10": "OP | LEAK", "p11": "OP | LEAK", "p12": "OP | OK", "p13": "OP | OK", "p14": "OP | LEAK", "p15": "STBY | OK", "p16": "STBY | OK", "p17": "OP | OK", "p18": "STBY | OK", "p19": "STBY | OK", "p20": "OP | LEAK", "p21": "OP | OK", "p22": "OP | LEAK", "p23": "OP | LEAK", "p24": "OP | LEAK", "p25": "STBY | OK", "p26": "OP | LEAK", "p27": "OP | LEAK"}, "2026-11-23|N": {"p1": "STBY | OK", "p2": "OP | LEAK", "p3": "OP | OK", "p4": "STBY | OK", "p5": "OP | OK", "p6": "OP | OK", "p7": "STBY | OK", "p8": "OP | LEAK", "p9": "STBY | OK", "p10": "OP | LEAK", "p11": "OP | LEAK", "p12": "OP | OK", "p13": "OP | OK", "p14": "OP | LEAK", "p15": "STBY | OK", "p16": "STBY | OK", "p17": "OP | OK", "p18": "STBY | OK", "p19": "STBY | OK", "p20": "OP | LEAK", "p21": "OP | OK", "p22": "OP | LEAK", "p23": "OP | LEAK", "p24": "OP | LEAK", "p25": "STBY | OK", "p26": "OP | LEAK", "p27": "OP | OK"}, "2026-11-27|D": {"p1": "OP | OK", "p2": "STBY | OK", "p3": "OP | OK", "p4": "STBY | OK", "p5": "OP | OK", "p6": "OP | OK", "p7": "OP | OK", "p8": "STBY | OK", "p9": "OP | OK", "p10": "OP | OK", "p11": "OP | LEAK", "p12": "OP | LEAK", "p13": "OP | LEAK", "p14": "STBY | OK", "p15": "STBY | OK", "p16": "OP | OK", "p17": "STBY | OK", "p18": "STBY | OK", "p19": "STBY | OK", "p20": "STBY | OK", "p21": "OP | OK", "p22": "OP | LEAK", "p23": "STBY | LEAK", "p24": "OP | LEAK", "p25": "STBY | OK", "p26": "OP | LEAK", "p27": "OP | LEAK"}, "2026-11-28|D": {"p1": "STBY | OK", "p2": "OP | OK", "p3": "OP | OK", "p4": "STBY | OK", "p5": "OP | OK", "p6": "OP | OK", "p7": "OP | OK", "p8": "OP | OK", "p9": "STBY | OK", "p10": "OP | OK", "p11": "OP | LEAK", "p12": "OP | LEAK", "p13": "OP | LEAK", "p14": "OP | LEAK", "p15": "STBY | OK", "p16": "STBY | OK", "p17": "OP | OK", "p18": "STBY | OK", "p19": "STBY | OK", "p20": "STBY | LEAK", "p21": "OP | OK", "p22": "OP | LEAK", "p23": "OP | OK", "p24": "OP | LEAK", "p25": "STBY | OK", "p26": "OP | LEAK", "p27": "STBY | OK"}}};
+
+/* ===== Constants ===== */
+const ST = [
+  {c:'OP | OK',    a:'OP',   b:'OK',    cls:'opok',   code:'OK', name:'Operating, no leak'},
+  {c:'OP | LEAK',  a:'OP',   b:'LEAK',  cls:'opleak', code:'L',  name:'Operating, leaking'},
+  {c:'STBY | OK',  a:'STBY', b:'OK',    cls:'sbok',   code:'SB', name:'Standby, no leak'},
+  {c:'STBY | LEAK',a:'STBY', b:'LEAK',  cls:'sbleak', code:'SL', name:'Standby, leaking'},
+  {c:'OOS/MAINT',  a:'OOS',  b:'MAINT', cls:'oos',    code:'X',  name:'Out of service / maintenance'},
+  {c:'MILL STOP',  a:'MILL', b:'STOP',  cls:'ms',     code:'MS', name:'Mill stop'}
+];
+const CV = {opok:'var(--opok)',opleak:'var(--opleak)',sbok:'var(--sbok)',sbleak:'var(--sbleak)',oos:'var(--oos)',ms:'var(--ms)'};
+const stOf = c => ST.find(s => s.c === c);
+const isLeak = c => !!c && /LEAK$/.test(c);
+const PLAN_STATUS = ['Open','In progress','Waiting for part','Done'];
+const INT_TYPES = ['Seal replacement','Gland repacking','Gland adjustment','Mechanical seal repair','Bearing / shaft','Pump overhaul','Cleaning / flushing','Other'];
+const RESULTS = ['Leak stopped','Leak reduced','No change','Monitoring'];
+const KEY = 'rawhouse-pump-rounds-v1';
+
+/* ===== State & storage ===== */
+let storageOK = true;
+let S = load();
+function blank(){
+  return {v:1, pumps:SEED.pumps, checks:JSON.parse(JSON.stringify(SEED.checks)), notes:{}, plan:{}, ints:[], meta:{}, lastBy:''};
+}
+function load(){
+  try{
+    const raw = localStorage.getItem(KEY);
+    if(raw){ const d = JSON.parse(raw); if(d && d.pumps && d.checks) return d; }
+  }catch(e){ storageOK = false; }
+  const b = blank();
+  try{ localStorage.setItem(KEY, JSON.stringify(b)); }catch(e){ storageOK = false; }
+  return b;
+}
+let saveT;
+function save(now){
+  clearTimeout(saveT);
+  const go = () => { try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){ storageOK = false; } };
+  if(now) go(); else saveT = setTimeout(go, 300);
+}
+document.addEventListener('visibilitychange', () => { if(document.hidden) save(true); });
+window.addEventListener('pagehide', () => save(true));
+
+/* ===== Dates / shifts ===== */
+const pad = n => String(n).padStart(2,'0');
+const dstr = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parse = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y,m-1,d); };
+const DAYS = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const fmtD = s => { const d = parse(s); return `${DAYS[d.getDay()]} ${pad(d.getDate())}/${pad(d.getMonth()+1)}`; };
+const addDays = (s,n) => { const d = parse(s); d.setDate(d.getDate()+n); return dstr(d); };
+function nowShift(){
+  const t = new Date(), h = t.getHours();
+  if(h >= 6 && h < 18) return {date:dstr(t), shift:'D'};
+  if(h < 6) return {date:addDays(dstr(t),-1), shift:'N'};
+  return {date:dstr(t), shift:'N'};
+}
+const ui = Object.assign({tab:'round', filter:'all', range:14, ifilter:''}, nowShift());
+const curKey = () => `${ui.date}|${ui.shift}`;
+const mk = (d,s) => `${d}|${s}`;
+function prevKey(k){ const [d,s] = k.split('|'); return s==='N' ? mk(d,'D') : mk(addDays(d,-1),'N'); }
+function nextKey(k){ const [d,s] = k.split('|'); return s==='D' ? mk(d,'N') : mk(addDays(d,1),'D'); }
+const shiftName = s => s==='D' ? 'Day' : 'Night';
+function keyLabel(k){ const [d,s] = k.split('|'); return `${fmtD(d)} ${shiftName(s)}`; }
+
+/* ===== Helpers ===== */
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pump = id => S.pumps.find(p => p.id === id);
+const val = (k,id) => (S.checks[k]||{})[id] || '';
+function counts(k){
+  const o = {op:0,sb:0,lk:0,oos:0,ms:0,done:0,total:S.pumps.length};
+  for(const p of S.pumps){
+    const v = val(k,p.id); if(!v) continue; o.done++;
+    if(v==='OP | OK'||v==='OP | LEAK') o.op++;
+    if(v==='STBY | OK'||v==='STBY | LEAK') o.sb++;
+    if(isLeak(v)) o.lk++;
+    if(v==='OOS/MAINT') o.oos++;
+    if(v==='MILL STOP') o.ms++;
+  }
+  return o;
+}
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.innerHTML = `<div class="toast">${esc(msg)}</div>`;
+  clearTimeout(toast.t); toast.t = setTimeout(()=>t.innerHTML='', 2600);
+}
+function download(name, text, type){
+  const blob = new Blob([text], {type});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click();
+  setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  toast('Saved ' + name);
+}
+const csvCell = v => { v = String(v==null?'':v); return /[",\n\r]/.test(v) ? '"'+v.replace(/"/g,'""')+'"' : v; };
+const csv = rows => '﻿' + rows.map(r => r.map(csvCell).join(',')).join('\r\n');
+
+/* ===== Chrome (top bar + tabs) ===== */
+const TABS = [['round','Round'],['summary','Morning summary'],['trend','Trend'],['ints','Interventions'],['data','Data & export']];
+function renderTop(){
+  const by = (S.meta[curKey()]||{}).by ?? '';
+  document.getElementById('top').innerHTML = `
+    <div class="brand">
+      <svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#17696b"/><path d="M32 10c8 11 14 18 14 26a14 14 0 0 1-28 0c0-8 6-15 14-26z" fill="#fff"/></svg>
+      <div><b>Raw House Pump Rounds</b> <small>v1.0</small></div>
+    </div>
+    <div class="when">
+      <button class="nav" data-act="shift" data-d="-1" aria-label="Previous shift">‹</button>
+      <label class="datebtn"><span>${esc(fmtD(ui.date))}</span><input type="date" value="${ui.date}" data-act="date" aria-label="Pick date"></label>
+      <div class="seg"><button data-act="sh" data-s="D" class="${ui.shift==='D'?'on':''}">Day</button><button data-act="sh" data-s="N" class="${ui.shift==='N'?'on':''}">Night</button></div>
+      <button class="nav" data-act="shift" data-d="1" aria-label="Next shift">›</button>
+    </div>
+    <label class="by">Checked by <input id="by" placeholder="Name / initials" value="${esc(by || S.lastBy || '')}" data-act="by" autocomplete="off"></label>`;
+  document.getElementById('tabs').innerHTML = TABS.map(([k,l]) => `<button data-act="tab" data-t="${k}" class="${ui.tab===k?'on':''}">${l}</button>`).join('');
+  requestAnimationFrame(() => document.documentElement.style.setProperty('--toph', document.getElementById('top').offsetHeight + 'px'));
+}
+
+/* ===== Round view ===== */
+function stripHTML(){
+  const c = counts(curKey());
+  return `
+  <div class="tile op"><b>${c.op}</b><span>Operating</span></div>
+  <div class="tile sb"><b>${c.sb}</b><span>On standby</span></div>
+  <div class="tile lk"><b>${c.lk}</b><span>With leaks</span></div>
+  <div class="tile os"><b>${c.oos}</b><span>Out of service / maint.${c.ms?` · ${c.ms} mill stop`:''}</span></div>
+  <div class="tile dn"><b>${c.done}<span> / ${c.total}</span></b><span>Pumps checked</span><div class="bar"><i style="width:${c.total?100*c.done/c.total:0}%"></i></div></div>`;
+}
+function cardHTML(p){
+  const k = curKey(), v = val(k,p.id), pv = val(prevKey(k),p.id);
+  const st = stOf(v), note = S.notes[p.id] || '';
+  const showNote = /LEAK|OOS/.test(v) || note;
+  const btns = ST.map(s => `<button class="s-${s.cls} ${v===s.c?'on':''}" data-act="set" data-id="${p.id}" data-c="${esc(s.c)}" aria-pressed="${v===s.c}">${s.a}<small>${s.b}</small></button>`).join('');
+  const pst = stOf(pv);
+  return `<article class="card ${st?st.cls:''}" id="c-${p.id}">
+    <header>
+      <div><h3>${esc(p.name)}</h3><div class="sub">${esc(p.tank)} · ${esc(p.product.charAt(0)+p.product.slice(1).toLowerCase())}</div></div>
+      <div class="meta">${esc(p.section)} · ${esc(p.owner)}<br><button class="det" data-act="det" data-id="${p.id}">Details ›</button></div>
+    </header>
+    <div class="btns">${btns}</div>
+    <div class="foot">
+      ${showNote ? `<input class="note" data-act="note" data-id="${p.id}" value="${esc(note)}" placeholder="Problem / action in progress" autocomplete="off">` : '<span class="sp"></span>'}
+      <span class="last">Last shift: ${pst ? esc(pst.c) : '—'}</span>
+    </div>
+  </article>`;
+}
+function renderRound(){
+  const k = curKey();
+  let list = S.pumps;
+  if(ui.filter==='todo') list = list.filter(p => !val(k,p.id));
+  if(ui.filter==='leak') list = list.filter(p => isLeak(val(k,p.id)));
+  if(ui.filter==='oos')  list = list.filter(p => val(k,p.id)==='OOS/MAINT');
+  const chip = (f,l) => `<button class="chip ${ui.filter===f?'on':''}" data-act="filter" data-f="${f}">${l}</button>`;
+  document.getElementById('app').innerHTML = `
+    ${storageOK ? '' : '<div class="warn"><b>Storage is blocked in this browser.</b> Entries will be lost when the page closes. Open the app in Chrome (not private mode).</div>'}
+    <div class="strip" id="strip">${stripHTML()}</div>
+    <div class="chips">${chip('all','All pumps')}${chip('todo','Still to check')}${chip('leak','Leaks')}${chip('oos','Out of service')}
+      <span class="sp"></span>
+      <button class="ghost" data-act="allms">Mark all unchecked as Mill stop</button></div>
+    <div class="grid">${list.map(cardHTML).join('') || '<div class="empty">Nothing matches this filter.</div>'}</div>`;
+}
+function setStatus(id, code){
+  const k = curKey();
+  S.checks[k] = S.checks[k] || {};
+  if(S.checks[k][id] === code) delete S.checks[k][id]; else S.checks[k][id] = code;
+  if(!Object.keys(S.checks[k]).length) delete S.checks[k];
+  S.meta[k] = S.meta[k] || {}; S.meta[k].at = new Date().toISOString();
+  save(true);
+  const el = document.getElementById('c-'+id);
+  if(el) el.outerHTML = cardHTML(pump(id));
+  const strip = document.getElementById('strip'); if(strip) strip.innerHTML = stripHTML();
+}
+
+/* ===== Summary view ===== */
+function planOf(id){ return S.plan[id] || {}; }
+function rowsFor(k, test, prevTest){
+  return S.pumps.filter(p => test(val(k,p.id))).map(p => {
+    const v = val(k,p.id), st = stOf(v), pl = planOf(p.id), isNew = prevTest && !prevTest(val(prevKey(k),p.id));
+    return `<tr>
+      <td><b>${esc(p.name)}</b> ${isNew?'<span class="badge new">NEW</span>':''}<div class="muted">${esc(p.tank)}</div></td>
+      <td><span class="pill ${st.cls}">${esc(v)}</span></td>
+      <td>${esc(S.notes[p.id]||'')||'<span class="muted">—</span>'}</td>
+      <td>${esc(pl.action||'')||'<span class="muted">—</span>'}</td>
+      <td>${esc(pl.owner||'')||'<span class="muted">—</span>'}</td>
+      <td>${pl.due?esc(fmtD(pl.due)):'<span class="muted">—</span>'}</td>
+      <td>${esc(pl.status||'')||'<span class="muted">—</span>'}${pl.blocker?`<div class="muted">Blocker: ${esc(pl.blocker)}</div>`:''}</td>
+      <td><button class="ghost" data-act="det" data-id="${p.id}">Open</button></td></tr>`;
+  }).join('');
+}
+const SUMHEAD = '<tr><th>Pump</th><th>Status</th><th>Problem / action in progress</th><th>Action</th><th>Owner</th><th>Due</th><th>Plan status</th><th></th></tr>';
+function renderSummary(){
+  const k = curKey(), pk = prevKey(k), c = counts(k);
+  const leakRows = rowsFor(k, isLeak, isLeak), oosRows = rowsFor(k, v => v==='OOS/MAINT', v => v==='OOS/MAINT');
+  const cleared = S.pumps.filter(p => isLeak(val(pk,p.id)) && val(k,p.id) && !isLeak(val(k,p.id)));
+  const unchecked = S.pumps.filter(p => !val(k,p.id));
+  const sect = (title, n, body, badge) => `<section class="panel"><h2>${title} <span class="badge ${badge||''}">${n}</span></h2>${body}</section>`;
+  document.getElementById('app').innerHTML = `
+    <h2 style="margin:4px 0 10px">Morning meeting summary — ${esc(keyLabel(k))}</h2>
+    <div class="big">
+      <div class="tile op"><b>${c.op}</b><span>Pumps operating</span></div>
+      <div class="tile sb"><b>${c.sb}</b><span>Pumps on standby</span></div>
+      <div class="tile lk"><b>${c.lk}</b><span>Pumps with leaks</span></div>
+      <div class="tile os"><b>${c.oos}</b><span>Out of service / maintenance</span></div>
+    </div>
+    ${c.done < c.total ? `<div class="warn">${c.total-c.done} pump(s) not yet checked for this shift: ${esc(unchecked.map(p=>p.name).join(', '))}</div>` : ''}
+    ${sect('Pumps with leaks', leakRows ? S.pumps.filter(p=>isLeak(val(k,p.id))).length : 0,
+      leakRows ? `<table>${SUMHEAD}${leakRows}</table>` : '<p class="muted">No leaks recorded for this shift.</p>', 'new')}
+    ${sect('Out of service / maintenance', oosRows ? S.pumps.filter(p=>val(k,p.id)==='OOS/MAINT').length : 0,
+      oosRows ? `<table>${SUMHEAD}${oosRows}</table>` : '<p class="muted">None.</p>')}
+    ${sect('Leaks cleared since previous shift', cleared.length,
+      cleared.length ? `<p>${cleared.map(p=>`<b>${esc(p.name)}</b> (was ${esc(val(pk,p.id))}, now ${esc(val(k,p.id))})`).join('<br>')}</p>` : '<p class="muted">None.</p>', 'ok')}`;
+}
+
+/* ===== Trend view ===== */
+function trendKeys(){
+  const out = [], endD = ui.date;
+  const n = ui.range === 0 ? 120 : ui.range;
+  for(let i=n-1;i>=0;i--){ const d = addDays(endD,-i); out.push(mk(d,'D'), mk(d,'N')); }
+  if(ui.range === 0){ // trim leading empty days
+    while(out.length && !S.checks[out[0]]) out.shift();
+  }
+  return out;
+}
+function renderTrend(){
+  const keys = trendKeys();
+  const chip = (n,l) => `<button class="chip ${ui.range===n?'on':''}" data-act="range" data-n="${n}">${l}</button>`;
+  const head = keys.map((k,i) => { const [d,s] = k.split('|'); return `<th class="${s==='D'?'dsep':''}" title="${esc(keyLabel(k))}">${s==='D'?d.slice(8)+'/'+d.slice(5,7):''}<br>${s}</th>`; }).join('');
+  const body = S.pumps.map(p => {
+    let leaks = 0;
+    const cells = keys.map(k => {
+      const v = val(k,p.id), st = stOf(v); if(isLeak(v)) leaks++;
+      const s = k.split('|')[1];
+      return `<td class="c ${v?'':'none'} ${s==='D'?'dsep':''}"><button data-act="goto" data-k="${k}" title="${esc(keyLabel(k)+': '+(v||'not checked'))}" ${st?`style="background:${CV[st.cls]}"`:''}>${st?st.code:'·'}</button></td>`;
+    }).join('');
+    return `<tr><td class="nm" title="${esc(p.name)}">${esc(p.name)}</td>${cells}<td class="sum ${leaks?'danger':''}">${leaks}</td></tr>`;
+  }).join('');
+  document.getElementById('app').innerHTML = `
+    <div class="chips">${chip(7,'7 days')}${chip(14,'14 days')}${chip(30,'30 days')}${chip(0,'All recorded')}<span class="muted">ending ${esc(fmtD(ui.date))} · tap a cell to open that shift</span></div>
+    <div class="legend">${ST.map(s=>`<span><i style="background:${CV[s.cls]}">${s.code}</i>${esc(s.c)}</span>`).join('')}<span><i style="background:#9fb0b0">·</i>not checked</span></div>
+    <section class="panel"><table class="trend"><thead><tr><th class="nm">Pump</th>${head}<th>Leak shifts</th></tr></thead><tbody>${body}</tbody></table></section>`;
+}
+
+/* ===== Interventions ===== */
+function renderInts(){
+  const rows = S.ints.filter(i => !ui.ifilter || i.pump === ui.ifilter);
+  document.getElementById('app').innerHTML = `
+    <div class="chips">
+      <select class="ghost" data-act="ifilter" style="min-width:260px"><option value="">All pumps</option>${S.pumps.map(p=>`<option value="${p.id}" ${ui.ifilter===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select>
+      <span class="sp"></span>
+      <button class="primary" data-act="newint" data-id="${ui.ifilter}">+ Log intervention</button>
+    </div>
+    <section class="panel">
+      <p class="muted" style="margin-bottom:8px">One row = one intervention actually completed. Records are never deleted.</p>
+      ${rows.length ? `<table><tr><th>ID</th><th>Date</th><th>Pump</th><th>Type</th><th>Work completed</th><th>Part / adjustment</th><th>By</th><th>Result</th></tr>
+      ${rows.map(i => `<tr><td>${esc(i.id)}</td><td>${esc(fmtD(i.date))}</td><td><b>${esc((pump(i.pump)||{}).name||i.pump)}</b><div class="muted">${esc((pump(i.pump)||{}).tank||'')}</div></td><td>${esc(i.type)}</td><td>${esc(i.work)}${i.comment?`<div class="muted">${esc(i.comment)}</div>`:''}</td><td>${esc(i.part)}</td><td>${esc(i.by)}</td><td>${esc(i.result)}</td></tr>`).join('')}</table>` : '<div class="empty">No interventions logged yet.</div>'}
+    </section>`;
+}
+function intForm(pid){
+  const nextId = 'INT-' + String(S.ints.length + 1).padStart(4,'0');
+  document.getElementById('modal').innerHTML = `<div class="scrim center" data-act="scrim"><div class="sheet" role="dialog" aria-label="Log intervention">
+    <button class="x" data-act="close" aria-label="Close">✕</button>
+    <h2>Log intervention <span class="muted">${nextId}</span></h2>
+    <label class="f"><span>Pump</span><select id="i-pump">${S.pumps.map(p=>`<option value="${p.id}" ${pid===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select></label>
+    <div class="two">
+      <label class="f"><span>Intervention date</span><input type="date" id="i-date" value="${dstr(new Date())}"></label>
+      <label class="f"><span>Intervention type</span><input id="i-type" list="i-types" placeholder="Select or type"><datalist id="i-types">${INT_TYPES.map(t=>`<option value="${esc(t)}">`).join('')}</datalist></label>
+    </div>
+    <label class="f"><span>Work completed</span><textarea id="i-work"></textarea></label>
+    <label class="f"><span>Part / adjustment</span><input id="i-part"></label>
+    <div class="two">
+      <label class="f"><span>Completed by</span><input id="i-by" value="${esc((S.meta[curKey()]||{}).by||S.lastBy||'')}"></label>
+      <label class="f"><span>Result</span><select id="i-res"><option value="">—</option>${RESULTS.map(r=>`<option>${r}</option>`).join('')}</select></label>
+    </div>
+    <label class="f"><span>Source / comment</span><input id="i-com"></label>
+    <div class="row" style="margin-top:18px"><button class="primary" data-act="saveint">Save intervention</button><button class="ghost" data-act="close">Cancel</button></div>
+  </div></div>`;
+}
+function saveInt(){
+  const g = id => document.getElementById(id).value.trim();
+  if(!g('i-work') && !g('i-type')){ toast('Enter the type or the work completed'); return; }
+  S.ints.unshift({id:'INT-'+String(S.ints.length+1).padStart(4,'0'), pump:g('i-pump'), date:g('i-date'), type:g('i-type'), work:g('i-work'), part:g('i-part'), by:g('i-by'), result:g('i-res'), comment:g('i-com')});
+  save(true); closeModal(); render(); toast('Intervention logged');
+}
+
+/* ===== Pump detail sheet ===== */
+function detail(id){
+  const p = pump(id), k = curKey(), pl = planOf(id);
+  const hist = trendKeysFor(14).map(kk => { const st = stOf(val(kk,id)); return `<i title="${esc(keyLabel(kk))}: ${esc(val(kk,id)||'not checked')}" style="${st?`background:${CV[st.cls]}`:''}"></i>`; }).join('');
+  const ints = S.ints.filter(i => i.pump === id);
+  const fld = (f,label,type) => `<label class="f"><span>${label}</span><input ${type?`type="${type}"`:''} data-act="plan" data-id="${id}" data-f="${f}" value="${esc(pl[f]||'')}"></label>`;
+  document.getElementById('modal').innerHTML = `<div class="scrim" data-act="scrim"><aside class="sheet" role="dialog" aria-label="${esc(p.name)}">
+    <button class="x" data-act="close" aria-label="Close">✕</button>
+    <h2>${esc(p.name)}</h2>
+    <div class="muted">${esc(p.tank)} · ${esc(p.product)} · ${esc(p.section)} (${esc(p.owner)})</div>
+    <div class="mini" aria-label="Last 14 days">${hist}</div><div class="muted" style="font-size:12px">Last 14 days, Day/Night (oldest → newest)</div>
+    <label class="f"><span>Problem / action in progress</span><textarea data-act="note" data-id="${id}">${esc(S.notes[id]||'')}</textarea></label>
+    <div class="hr"></div>
+    <h2 style="font-size:18px">Action plan</h2>
+    ${fld('seal','Seal type')}
+    ${fld('action','Action required')}
+    <div class="two">${fld('owner','Owner')}${fld('due','Due date','date')}</div>
+    ${fld('blocker','Blocker / required part')}
+    <label class="f"><span>Status</span><select data-act="plan" data-id="${id}" data-f="status"><option value="">—</option>${PLAN_STATUS.map(s=>`<option ${pl.status===s?'selected':''}>${s}</option>`).join('')}</select></label>
+    <label class="f"><span>Comment / next step</span><textarea data-act="plan" data-id="${id}" data-f="comment">${esc(pl.comment||'')}</textarea></label>
+    <div class="hr"></div>
+    <div class="row" style="justify-content:space-between"><h2 style="font-size:18px">Interventions (${ints.length})</h2><button class="primary" data-act="newint" data-id="${id}">+ Log intervention</button></div>
+    ${ints.length ? ints.map(i=>`<p style="margin-top:10px"><b>${esc(fmtD(i.date))}</b> · ${esc(i.type)} · <span class="muted">${esc(i.by)}</span><br>${esc(i.work)} ${i.part?`<span class="muted">(${esc(i.part)})</span>`:''} ${i.result?`→ <b>${esc(i.result)}</b>`:''}</p>`).join('') : '<p class="muted">None logged for this pump.</p>'}
+  </aside></div>`;
+}
+function trendKeysFor(n){ const out=[]; for(let i=n-1;i>=0;i--){ const d=addDays(ui.date,-i); out.push(mk(d,'D'),mk(d,'N')); } return out; }
+function closeModal(){ document.getElementById('modal').innerHTML = ''; }
+
+/* ===== Data / export ===== */
+let installEvt = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; if(ui.tab==='data') render(); });
+function renderData(){
+  const shifts = Object.keys(S.checks).length;
+  document.getElementById('app').innerHTML = `
+    <section class="panel"><h2>Export to Excel (CSV)</h2>
+      <div class="data-btns">
+        <button data-act="exp-mon">Daily monitoring<small>All pumps × all shifts, same layout as the spreadsheet</small></button>
+        <button data-act="exp-int">Intervention history<small>${S.ints.length} record(s)</small></button>
+        <button data-act="exp-plan">Pump action plan<small>Open items with owner, due date, blocker, status</small></button>
+      </div></section>
+    <section class="panel"><h2>Backup &amp; restore</h2>
+      <p class="muted" style="margin-bottom:10px">Data lives on this tablet. Take a backup regularly and keep it somewhere safe (email it to yourself or save to Drive).</p>
+      <div class="data-btns">
+        <button data-act="backup">Download backup (.json)<small>${shifts} shift(s) recorded</small></button>
+        <button data-act="restore">Restore from backup…<small>Replaces everything on this tablet</small></button>
+        ${installEvt ? '<button data-act="install">Install app on this tablet<small>Adds an icon to the home screen, works offline</small></button>' : ''}
+      </div>
+      <input type="file" id="restore-file" accept="application/json,.json" hidden></section>
+    <section class="panel"><h2>About</h2>
+      <p class="muted">${S.pumps.length} pumps · Day shift and Night shift · storage: ${storageOK?'this device (browser)':'<b>blocked</b>'}. Changes are saved automatically after every tap.</p></section>`;
+}
+function exportMon(){
+  const keys = Object.keys(S.checks).sort();
+  const rows = [['Pump name','Tank','Product','Section','Problem / action in progress', ...keys.map(keyLabel)]];
+  for(const p of S.pumps) rows.push([p.name,p.tank,p.product,p.section+' - '+p.owner,S.notes[p.id]||'', ...keys.map(k=>val(k,p.id))]);
+  rows.push([]);
+  rows.push(['Pumps operating','','','','', ...keys.map(k=>counts(k).op)]);
+  rows.push(['Pumps on standby','','','','', ...keys.map(k=>counts(k).sb)]);
+  rows.push(['Pumps with leaks','','','','', ...keys.map(k=>counts(k).lk)]);
+  rows.push(['Out of service / maintenance','','','','', ...keys.map(k=>counts(k).oos)]);
+  download(`Pump_Rounds_Daily_Monitoring_${dstr(new Date())}.csv`, csv(rows), 'text/csv');
+}
+function exportInts(){
+  const rows = [['ID','Tank','Pump name','Intervention Date','Intervention Type','Work Completed','Part / Adjustment','Completed By','Result','Source / Comment']];
+  for(const i of S.ints.slice().reverse()){ const p = pump(i.pump)||{}; rows.push([i.id,p.tank||'',p.name||i.pump,i.date,i.type,i.work,i.part,i.by,i.result,i.comment]); }
+  download(`Pump_Intervention_History_${dstr(new Date())}.csv`, csv(rows), 'text/csv');
+}
+function exportPlan(){
+  const rows = [['Area / Tank','Pump','Seal Type','Known Problem','Action Required','Owner','Due Date','Blocker / Required Part','Status','Comment / Next Step']];
+  for(const p of S.pumps){ const pl = planOf(p.id); if(Object.values(pl).some(Boolean) || S.notes[p.id]) rows.push([p.tank,p.name,pl.seal||'',S.notes[p.id]||'',pl.action||'',pl.owner||'',pl.due||'',pl.blocker||'',pl.status||'',pl.comment||'']); }
+  download(`Pump_Action_Plan_${dstr(new Date())}.csv`, csv(rows), 'text/csv');
+}
+
+/* ===== Render / events ===== */
+function render(){
+  renderTop();
+  ({round:renderRound, summary:renderSummary, trend:renderTrend, ints:renderInts, data:renderData})[ui.tab]();
+}
+function stepShift(n){
+  let k = curKey(); for(let i=0;i<Math.abs(n);i++) k = n>0 ? nextKey(k) : prevKey(k);
+  [ui.date, ui.shift] = k.split('|'); render();
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-act]'); if(!t) return;
+  const a = t.dataset.act;
+  if(a==='scrim'){ if(e.target===t){ closeModal(); render(); } return; }
+  if(['note','plan','date','by','ifilter'].includes(a)) return;
+  switch(a){
+    case 'tab': ui.tab = t.dataset.t; render(); window.scrollTo(0,0); break;
+    case 'shift': stepShift(+t.dataset.d); break;
+    case 'sh': ui.shift = t.dataset.s; render(); break;
+    case 'filter': ui.filter = t.dataset.f; render(); break;
+    case 'range': ui.range = +t.dataset.n; render(); break;
+    case 'set': setStatus(t.dataset.id, t.dataset.c); break;
+    case 'allms': {
+      const k = curKey(); const todo = S.pumps.filter(p => !val(k,p.id));
+      if(!todo.length){ toast('Every pump already has a status'); break; }
+      if(confirm(`Mark ${todo.length} unchecked pump(s) as MILL STOP for ${keyLabel(k)}?`)){
+        S.checks[k] = S.checks[k] || {}; todo.forEach(p => S.checks[k][p.id] = 'MILL STOP'); save(true); render();
+      } break; }
+    case 'det': detail(t.dataset.id); break;
+    case 'close': closeModal(); render(); break;
+    case 'newint': intForm(t.dataset.id); break;
+    case 'saveint': saveInt(); break;
+    case 'goto': [ui.date, ui.shift] = t.dataset.k.split('|'); ui.tab = 'round'; render(); window.scrollTo(0,0); break;
+    case 'exp-mon': exportMon(); break;
+    case 'exp-int': exportInts(); break;
+    case 'exp-plan': exportPlan(); break;
+    case 'backup': download(`Pump_Rounds_Backup_${dstr(new Date())}.json`, JSON.stringify(S), 'application/json'); break;
+    case 'restore': document.getElementById('restore-file').click(); break;
+    case 'install': if(installEvt){ installEvt.prompt(); installEvt = null; } break;
+  }
+});
+document.addEventListener('input', e => {
+  const t = e.target.closest('[data-act]'); if(!t) return;
+  const a = t.dataset.act;
+  if(a==='note'){ const id = t.dataset.id, v = t.value; if(v.trim()) S.notes[id] = v; else delete S.notes[id]; save(); }
+  else if(a==='plan'){ const id = t.dataset.id; S.plan[id] = S.plan[id] || {}; S.plan[id][t.dataset.f] = t.value; save(); }
+  else if(a==='by'){ const k = curKey(); S.meta[k] = S.meta[k] || {}; S.meta[k].by = t.value; S.lastBy = t.value; save(); }
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if(t.dataset && t.dataset.act==='date' && t.value){ ui.date = t.value; render(); }
+  else if(t.dataset && t.dataset.act==='plan'){ const id = t.dataset.id; S.plan[id] = S.plan[id] || {}; S.plan[id][t.dataset.f] = t.value; save(true); }
+  else if(t.dataset && t.dataset.act==='ifilter'){ ui.ifilter = t.value; render(); }
+  else if(t.id === 'restore-file' && t.files[0]){
+    const f = t.files[0], r = new FileReader();
+    r.onload = () => {
+      try{
+        const d = JSON.parse(r.result);
+        if(!d.pumps || !d.checks) throw new Error('bad');
+        if(confirm('Replace ALL data on this tablet with this backup?')){ S = d; save(true); render(); toast('Backup restored'); }
+      }catch(err){ alert('That file is not a valid pump rounds backup.'); }
+    };
+    r.readAsText(f); t.value = '';
+  }
+});
+
+render();
+if('serviceWorker' in navigator && /^https?:/.test(location.protocol)){
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
